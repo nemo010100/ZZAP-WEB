@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title><%= titulo %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="/css/style.css" rel="stylesheet"/>
+</head>
+<body class="bg-light">
+<%- include('partials/header') %>
+<div class="container-fluid py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2 text-success"></i>Dashboard</h4>
+    <small class="text-muted">Atualização automática via SSE</small>
+  </div>
+
+  <!-- Linha 1: Status e WhatsApp -->
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center py-4">
+          <div id="dash-icon" class="display-3 mb-2">📱</div>
+          <div class="text-muted small mb-1">WhatsApp</div>
+          <span id="dash-status-badge" class="badge fs-6 bg-secondary">Verificando...</span>
+          <div id="dash-numero" class="text-muted small mt-1"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-envelope-fill display-4 text-primary mb-2 d-block"></i>
+          <div class="text-muted small">Mensagens Hoje</div>
+          <h2 id="dash-msgs" class="fw-bold text-primary mb-0"><%= statsWA.mensagensHoje %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-robot display-4 text-success mb-2 d-block"></i>
+          <div class="text-muted small">Respostas Enviadas</div>
+          <h2 id="dash-resp" class="fw-bold text-success mb-0"><%= statsWA.respostasHoje %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-shield-check display-4 text-warning mb-2 d-block"></i>
+          <div class="text-muted small">Números Autorizados</div>
+          <h2 class="fw-bold text-warning mb-0"><%= whitelistAtivos %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Linha 2: Dados da Planilha -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-<%= statsPlani.carregada ? 'info' : 'danger' %> border-4">
+        <div class="card-body text-center py-3">
+          <i class="bi bi-file-earmark-spreadsheet display-4 text-<%= statsPlani.carregada ? 'info' : 'danger' %> mb-2 d-block"></i>
+          <div class="text-muted small">Planilha</div>
+          <span class="badge bg-<%= statsPlani.carregada ? 'info' : 'danger' %> fs-6">
+            <%= statsPlani.carregada ? 'Carregada ✅' : 'Não carregada ❌' %>
+          </span>
+          <% if (statsPlani.ultimoCarregamento) { %>
+          <div class="text-muted" style="font-size:11px;margin-top:4px">
+            <%= new Date(statsPlani.ultimoCarregamento).toLocaleString('pt-BR') %>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-info border-4">
+        <div class="card-body text-center py-3">
+          <i class="bi bi-boxes display-4 text-info mb-2 d-block"></i>
+          <div class="text-muted small">Materiais na Base</div>
+          <h2 class="fw-bold text-info mb-0"><%= statsPlani.totalMateriais || 0 %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-purple border-4" style="border-color:#7c3aed!important">
+        <div class="card-body text-center py-3">
+          <i class="bi bi-gear-wide-connected display-4 mb-2 d-block" style="color:#7c3aed"></i>
+          <div class="text-muted small">OPs na Base</div>
+          <h2 class="fw-bold mb-0" style="color:#7c3aed"><%= statsPlani.totalOPs || 0 %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-secondary border-4">
+        <div class="card-body text-center py-3">
+          <i class="bi bi-list-ul display-4 text-secondary mb-2 d-block"></i>
+          <div class="text-muted small">Linhas Processadas</div>
+          <h2 class="fw-bold text-secondary mb-0"><%= statsPlani.totalLinhas || 0 %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Histórico de Mensagens -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-success"></i>Últimas Consultas Recebidas</h6>
+      <button class="btn btn-sm btn-outline-secondary" onclick="atualizarMensagens()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Atualizar
+      </button>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Contato / Número</th>
+              <th>Texto Enviado</th>
+              <th>Tipo Consulta</th>
+              <th>Data/Hora</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-msgs">
+            <% if (mensagens.length === 0) { %>
+            <tr><td colspan="4" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-1 d-block mb-2"></i>Nenhuma mensagem ainda
+            </td></tr>
+            <% } %>
+            <% mensagens.forEach(m => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= m.nome_contato || m.numero %></div>
+                <small class="text-muted"><%= m.numero %></small>
+              </td>
+              <td>
+                <span class="text-truncate d-inline-block" style="max-width:280px" title="<%= m.texto || '' %>">
+                  <%= (m.texto || '—').substring(0, 80) %>
+                </span>
+              </td>
+              <td>
+                <%
+                  const tipoMap = {
+                    op: { cls: 'bg-primary', label: '🏭 OP' },
+                    material: { cls: 'bg-info text-dark', label: '📦 Material' },
+                    manual: { cls: 'bg-secondary', label: '✍️ Manual' },
+                    manutencao: { cls: 'bg-warning text-dark', label: '⚠️ Manutenção' }
+                  };
+                  const tc = tipoMap[m.tipo_consulta] || { cls: 'bg-light text-dark border', label: m.tipo_consulta || '—' };
+                %>
+                <span class="badge <%= tc.cls %>"><%= tc.label %></span>
+              </td>
+              <td><small class="text-muted"><%= new Date(m.recebido_em).toLocaleString('pt-BR') %></small></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+  async function atualizarMensagens() {
+    const res  = await fetch('/api/mensagens');
+    const msgs = await res.json();
+    const tipoMap = {
+      op:        '<span class="badge bg-primary">🏭 OP</span>',
+      material:  '<span class="badge bg-info text-dark">📦 Material</span>',
+      manual:    '<span class="badge bg-secondary">✍️ Manual</span>',
+      manutencao:'<span class="badge bg-warning text-dark">⚠️ Manutenção</span>'
+    };
+    document.getElementById('tbody-msgs').innerHTML = msgs.map(m => `
+      <tr>
+        <td><div class="fw-semibold">${esc(m.nome_contato||m.numero)}</div><small class="text-muted">${esc(m.numero)}</small></td>
+        <td><span class="text-truncate d-inline-block" style="max-width:280px">${esc((m.texto||'—').substring(0,80))}</span></td>
+        <td>${tipoMap[m.tipo_consulta]||`<span class="badge bg-light text-dark border">${esc(m.tipo_consulta||'—')}</span>`}</td>
+        <td><small class="text-muted">${new Date(m.recebido_em).toLocaleString('pt-BR')}</small></td>
+      </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted py-4">Nenhuma mensagem</td></tr>';
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  window.onRespostaEnviada = d => {
+    if (d.stats) {
+      document.getElementById('dash-msgs').textContent = d.stats.mensagensHoje;
+      document.getElementById('dash-resp').textContent = d.stats.respostasHoje;
+    }
+  };
+  window.onNovaMensagem = () => atualizarMensagens();
+  document.addEventListener('DOMContentLoaded', () => { iniciarSSE(); setInterval(atualizarMensagens, 30000); });
+</script>
+</body>
+</html>

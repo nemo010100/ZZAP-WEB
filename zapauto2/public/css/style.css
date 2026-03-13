@@ -1,0 +1,104 @@
+/**
+ * public/css/style.css — ZapAuto v2 Estilos
+ */
+
+/* ── Variáveis ────────────────────────────────────────────────────────────── */
+:root {
+  --verde-wa:     #25D366;
+  --verde-escuro: #128C7E;
+  --bg-cinza:     #f0f2f5;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+body {
+  background-color: var(--bg-cinza);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Navbar ───────────────────────────────────────────────────────────────── */
+.navbar .nav-link {
+  font-size: 0.875rem;
+  transition: background 0.15s;
+  color: rgba(255,255,255,0.9) !important;
+}
+.navbar .nav-link:hover {
+  background: rgba(255,255,255,0.18);
+  color: #fff !important;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.card {
+  border-radius: 14px !important;
+  transition: box-shadow 0.2s;
+}
+.card-header {
+  border-radius: 14px 14px 0 0 !important;
+}
+.card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.09) !important; }
+
+/* ── Botões ───────────────────────────────────────────────────────────────── */
+.btn { border-radius: 8px; font-weight: 500; }
+.btn-success {
+  background: linear-gradient(135deg, #128C7E, #25D366);
+  border: none;
+}
+.btn-success:hover {
+  background: linear-gradient(135deg, #0d7a6e, #1fba58);
+  border: none;
+}
+
+/* ── Badges de status WhatsApp ───────────────────────────────────────────── */
+.status-conectado     { background-color: #198754 !important; }
+.status-aguardando    { background-color: #0d6efd !important; }
+.status-desconectado  { background-color: #6c757d !important; }
+.status-erro          { background-color: #dc3545 !important; }
+.status-inicializando { background-color: #fd7e14 !important; }
+
+/* Piscar para aguardando QR */
+.badge-blink { animation: blink 1.2s step-end infinite; }
+@keyframes blink {
+  0%,100% { opacity:1; }
+  50%      { opacity:0.35; }
+}
+
+/* ── QR Code ──────────────────────────────────────────────────────────────── */
+.qr-wrapper {
+  border-radius: 16px !important;
+  animation: pulse-qr 2s infinite;
+}
+@keyframes pulse-qr {
+  0%,100% { box-shadow: 0 0 0 0 rgba(37,211,102,0.4); }
+  50%      { box-shadow: 0 0 0 14px rgba(37,211,102,0); }
+}
+
+/* ── Spin ─────────────────────────────────────────────────────────────────── */
+.spin { display:inline-block; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Tabelas ──────────────────────────────────────────────────────────────── */
+.table td, .table th { vertical-align: middle; font-size: 0.875rem; }
+
+/* ── Alertas ──────────────────────────────────────────────────────────────── */
+.alert { border-radius: 10px; border: none; }
+
+/* ── Scrollbar customizada para terminal ─────────────────────────────────── */
+#log-container::-webkit-scrollbar       { width: 6px; }
+#log-container::-webkit-scrollbar-track { background: #161b22; }
+#log-container::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+/* ── Formulário de login ──────────────────────────────────────────────────── */
+.card .card-header.bg-success,
+.card .card-header[style*="gradient"] {
+  border-radius: 14px 14px 0 0 !important;
+}
+
+/* ── Sticky header da tabela de preview ─────────────────────────────────── */
+.sticky-top { top: 0; z-index: 1; }
+
+/* ── Responsivo ───────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .display-1 { font-size: 3rem; }
+  .display-3 { font-size: 2.5rem; }
+  .display-4 { font-size: 2rem; }
+  .navbar-brand { font-size: 1.1rem; }
+}

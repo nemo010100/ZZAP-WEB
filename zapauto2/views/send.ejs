@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title><%= titulo %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="/css/style.css" rel="stylesheet"/>
+</head>
+<body class="bg-light">
+<%- include('partials/header') %>
+<div class="container py-4">
+  <h4 class="fw-bold mb-4"><i class="bi bi-send me-2 text-success"></i>Envio Manual</h4>
+
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+
+      <% if (status.status !== 'conectado') { %>
+      <div class="alert alert-warning d-flex align-items-center mb-4">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+        <div>WhatsApp não conectado! <a href="/conexao">Conectar agora</a></div>
+      </div>
+      <% } %>
+
+      <% if (mensagem) { %>
+      <div class="alert alert-success alert-dismissible">
+        <i class="bi bi-check-circle me-2"></i><%= mensagem %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <% } %>
+      <% if (erro) { %>
+      <div class="alert alert-danger alert-dismissible">
+        <i class="bi bi-exclamation-triangle me-2"></i><%= erro %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <% } %>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-header text-white" style="background:linear-gradient(135deg,#128C7E,#25D366)">
+          <h6 class="mb-0"><i class="bi bi-envelope me-2"></i>Compor Mensagem</h6>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="/enviar">
+            <div class="mb-3">
+              <label class="form-label fw-semibold"><i class="bi bi-telephone me-1"></i>Número *</label>
+              <div class="input-group">
+                <span class="input-group-text">📱</span>
+                <input type="text" name="numero" class="form-control"
+                  placeholder="+5511999999999" required/>
+              </div>
+              <div class="form-text">Formato: +55 + DDD + número. Ex: +5511987654321</div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold"><i class="bi bi-chat-text me-1"></i>Mensagem *</label>
+              <textarea name="mensagem" class="form-control" rows="5"
+                placeholder="Digite sua mensagem aqui... 😊" required maxlength="4096"></textarea>
+              <div class="form-text">Suporta emojis e quebras de linha. Máx: 4096 caracteres</div>
+            </div>
+            <button type="submit" class="btn btn-success w-100 py-2"
+              <%= status.status !== 'conectado' ? 'disabled' : '' %>>
+              <i class="bi bi-send me-2"></i>Enviar Mensagem
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="alert alert-info mt-4 small">
+        <i class="bi bi-shield-check me-2"></i>
+        <strong>Envio manual não verifica whitelist.</strong> Útil para testes e notificações avulsas.
+        Delay anti-ban de 2–5s aplicado automaticamente.
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => iniciarSSE());</script>
+</body>
+</html>
